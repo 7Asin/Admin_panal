@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Students Page</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary: #6fcf97;
+        --bg: #f7fdf9;
+      }
+
+      body {
+        background: var(--bg);
+        font-family: Arial, sans-serif;
+        margin: 0;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 240px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: white;
+        border-right: 1px solid #eaeaea;
+        padding-top: 20px;
+      }
+
+      .sidebar h3 {
+        color: var(--primary);
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .sidebar a {
+        display: block;
+        padding: 12px 20px;
+        color: #333;
+        text-decoration: none;
+        transition: 0.3s;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 240px;
+        padding: 20px;
+      }
+
+      /* TOP BAR (Bootstrap upgraded) */
+      .topbar {
+        background: var(--primary);
+        margin: 20px;
+        padding: 15px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+        gap: 10px;
+      }
+
+      .topbar input {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        outline: none;
+      }
+
+      /* TABLE */
+      .table-container {
+        margin: 20px;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .edit {
+        color: var(--primary);
+        cursor: pointer;
+      }
+
+      .delete {
+        color: red;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h3>Admin Panel</h3>
+
+      <a href="index.html"> <i class="bi bi-speedometer2"></i> Dashboard </a>
+      <a href="coursepage.html"> <i class="bi bi-book"></i> Courses </a>
+      <a href="trainerpage.html">
+        <i class="bi bi-person-workspace"></i> Trainers
+      </a>
+      <a href="studentpage.html" class="active">
+        <i class="bi bi-people"></i> Students
+      </a>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <!-- TOP BAR -->
+      <div class="topbar shadow-sm">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search students..."
+          onkeyup="searchStudents()"
+        />
+
+        <div class="fw-semibold">Student Management</div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-success">
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Trainer</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal fade" id="studentModal">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5>Edit Student</h5>
+            <button class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <input class="form-control mb-2" id="name" placeholder="Name" />
+            <input class="form-control mb-2" id="email" placeholder="Email" />
+            <input class="form-control mb-2" id="course" placeholder="Course" />
+            <input
+              class="form-control mb-2"
+              id="trainer"
+              placeholder="Trainer"
+            />
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">
+              Close
+            </button>
+            <button class="btn btn-success" onclick="saveStudent()">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let editRow = null;
+
+      const students = [
+        [1, "Rahim Uddin", "rahim@gmail.com", "Web Development", "John Smith"],
+        [2, "Karim Ahmed", "karim@gmail.com", "UI/UX", "Sara Ahmed"],
+        [3, "Nusrat Jahan", "nusrat@gmail.com", "Data Science", "David Lee"],
+        [4, "Ayesha Khan", "ayesha@gmail.com", "Mobile App", "Emma Watson"],
+        [5, "Rahim Uddin", "rahim@gmail.com", "Web Development", "John Smith"],
+        [6, "Karim Ahmed", "karim@gmail.com", "UI/UX", "Sara Ahmed"],
+        [7, "Nusrat Jahan", "nusrat@gmail.com", "Data Science", "David Lee"],
+        [8, "Ayesha Khan", "ayesha@gmail.com", "Mobile App", "Emma Watson"],
+        [9, "Rahim Uddin", "rahim@gmail.com", "Web Development", "John Smith"],
+        [10, "Karim Ahmed", "karim@gmail.com", "UI/UX", "Sara Ahmed"],
+        [11, "Nusrat Jahan", "nusrat@gmail.com", "Data Science", "David Lee"],
+        [12, "Ayesha Khan", "ayesha@gmail.com", "Mobile App", "Emma Watson"],
+        [13, "Ayesha Khan", "ayesha@gmail.com", "Mobile App", "Emma Watson"],
+        [14, "Rahim Uddin", "rahim@gmail.com", "Web Development", "John Smith"],
+        [15, "Karim Ahmed", "karim@gmail.com", "UI/UX", "Sara Ahmed"],
+        [16, "Nusrat Jahan", "nusrat@gmail.com", "Data Science", "David Lee"],
+        [17, "Ayesha Khan", "ayesha@gmail.com", "Mobile App", "Emma Watson"],
+      ];
+
+      window.onload = () => {
+        loadStudents();
+      };
+
+      function loadStudents() {
+        const table = document.getElementById("studentTable");
+        table.innerHTML = "";
+
+        students.forEach((s) => {
+          table.innerHTML += `
+            <tr>
+              <td>${s[0]}</td>
+              <td>${s[1]}</td>
+              <td>${s[2]}</td>
+              <td>${s[3]}</td>
+              <td>${s[4]}</td>
+              <td>
+            
+                <i class="bi bi-trash delete ms-3" onclick="deleteStudent(this)"></i>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      function searchStudents() {
+        const val = document.getElementById("searchInput").value.toLowerCase();
+        document.querySelectorAll("#studentTable tr").forEach((row) => {
+          row.style.display = row.innerText.toLowerCase().includes(val)
+            ? ""
+            : "none";
+        });
+      }
+
+      function editStudent(el) {
+        editRow = el.closest("tr");
+
+        document.getElementById("name").value = editRow.children[1].innerText;
+        document.getElementById("email").value = editRow.children[2].innerText;
+        document.getElementById("course").value = editRow.children[3].innerText;
+        document.getElementById("trainer").value =
+          editRow.children[4].innerText;
+
+        new bootstrap.Modal(document.getElementById("studentModal")).show();
+      }
+
+      function saveStudent() {
+        editRow.children[1].innerText = document.getElementById("name").value;
+        editRow.children[2].innerText = document.getElementById("email").value;
+        editRow.children[3].innerText = document.getElementById("course").value;
+        editRow.children[4].innerText =
+          document.getElementById("trainer").value;
+
+        bootstrap.Modal.getInstance(
+          document.getElementById("studentModal"),
+        ).hide();
+      }
+
+      function deleteStudent(el) {
+        if (confirm("Are you sure you want to delete this student?")) {
+          el.closest("tr").remove();
+        }
+      }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
